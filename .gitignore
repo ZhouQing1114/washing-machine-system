@@ -1,0 +1,50 @@
+# ---- Java / Maven ----
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.war
+hs_err_pid*
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# ---- 微信小程序 ----
+node_modules/
+miniprogram_npm/
+project.private.config.json
+
+# ---- Python（固件/算法/脚本） ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.pio/
+.pio/
+
+# ---- 环境变量与密钥 ----
+.env
+.env.*
+application-local.yml
+application-local.properties
+*.pem
+*.key
+*.p12
+
+# ---- 大文件（视频放 other/ 但不要进 Git，用网盘或 Release 存）----
+other/*.mp4
+other/*.mov
+other/*.zip
+other/*.rar
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
+desktop.ini
