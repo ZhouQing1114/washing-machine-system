@@ -12,6 +12,7 @@ import com.washer.device.mapper.DeviceStatusLogMapper;
 import com.washer.device.service.DeviceService;
 import com.washer.device.state.RunStateMachine;
 import com.washer.mqtt.dto.DeviceReportMsg;
+import com.washer.ws.DevicePushService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,7 @@ public class DeviceServiceImpl implements DeviceService {
     private final DeviceMapper deviceMapper;
     private final DeviceStatusLogMapper statusLogMapper;
     private final DeviceProperties deviceProperties;
+    private final DevicePushService pushService;
 
     /** 去重用的「最近一次上报时间」表，只存内存：进程重启丢掉也无所谓，最多多存一条 */
     private final Map<String, Long> lastReportMs = new ConcurrentHashMap<>();
@@ -126,6 +128,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         deviceMapper.updateById(d);
+        pushService.pushState(d);
         log.info("设备状态更新 id={} runState={} onlineStatus={}", id, d.getRunState(), d.getOnlineStatus());
         return d;
     }
@@ -194,6 +197,7 @@ public class DeviceServiceImpl implements DeviceService {
         row.setRemainingSec(d.getRemainingSec());
         row.setReportTime(reportTime);
         statusLogMapper.insert(row);
+        pushService.pushState(d);
 
         log.info("设备上报入库 deviceNo={} runState={} currentA={} remainingSec={}",
                 d.getDeviceNo(), d.getRunState(), row.getCurrentA(), d.getRemainingSec());
