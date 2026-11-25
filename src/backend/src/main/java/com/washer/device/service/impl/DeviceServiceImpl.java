@@ -4,15 +4,22 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.washer.device.dto.DeviceRegisterReq;
 import com.washer.device.dto.DeviceStateUpdateReq;
 import com.washer.device.entity.Device;
+import com.washer.device.entity.DeviceStatusLog;
 import com.washer.device.enums.RunState;
 import com.washer.device.mapper.DeviceMapper;
+import com.washer.device.mapper.DeviceStatusLogMapper;
 import com.washer.device.service.DeviceService;
+import com.washer.mqtt.dto.DeviceReportMsg;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 /**
@@ -25,6 +32,7 @@ import java.util.List;
 public class DeviceServiceImpl implements DeviceService {
 
     private final DeviceMapper deviceMapper;
+    private final DeviceStatusLogMapper statusLogMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -118,6 +126,63 @@ public class DeviceServiceImpl implements DeviceService {
         Device d = detail(id);
         deviceMapper.deleteById(d.getId());
         log.info("设备注销 id={} deviceNo={}", d.getId(), d.getDeviceNo());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Device applyReport(DeviceReportMsg msg) {
+        Device d = detailByNo(msg.getDeviceNo());
+        if (d == null) {
+            log.warn("收到未知设备上报，已忽略 deviceNo={}", msg.getDeviceNo());
+            return null;
+        }
+
+        LocalDateTime reportTime = msg.getTs() != null
+                ? LocalDateTime.ofInstant(Instant.ofEpochMilli(msg.getTs()), ZoneId.systemDefault())
+                : LocalDateTime.now();
+
+        if (msg.getRunState() != null) {
+            d.setRunState(msg.getRunState());
+        }
+        if (msg.getRemainingSec() != null) {
+            d.setRemainingSec(Math.max(msg.getRemainingSec(), 0));
+        }
+        if (StringUtils.hasText(msg.getFirmwareVer())) {
+            d.setFirmwareVer(msg.getFirmwareVer());
+        }
+        if (msg.getFaultCode() != null) {
+            d.setFaultCode(msg.getFaultCode());
+        }
+        // 能上报就说明设备活着
+        d.setOnlineStatus(1);
+        d.setLastReport(reportTime);
+        deviceMapper.updateById(d);
+
+        DeviceStatusLog row = new DeviceStatusLog();
+        row.setDeviceNo(d.getDeviceNo());
+        row.setRunState(d.getRunState());
+        row.setCurrentA(BigDecimal.valueOf(msg.getCurrentA() == null ? 0D : msg.getCurrentA()));
+        row.setPowerW(BigDecimal.valueOf(msg.getPowerW() == null ? 0D : msg.getPowerW()));
+        row.setRemainingSec(d.getRemainingSec());
+        row.setReportTime(reportTime);
+        statusLogMapper.insert(row);
+
+        log.info("设备上报入库 deviceNo={} runState={} currentA={} remainingSec={}",
+                d.getDeviceNo(), d.getRunState(), row.getCurrentA(), d.getRemainingSec());
+        return d;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void heartbeat(String deviceNo, LocalDateTime time) {
+        Device d = detailByNo(deviceNo);
+        if (d == null) {
+            log.warn("收到未知设备心跳，已忽略 deviceNo={}", deviceNo);
+            return;
+        }
+        d.setLastHeartbeat(time == null ? LocalDateTime.now() : time);
+        d.setOnlineStatus(1);
+        deviceMapper.updateById(d);
     }
 
     private String nullToEmpty(String s) {

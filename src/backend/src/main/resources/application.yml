@@ -57,8 +57,9 @@ washer:
   mqtt:
     broker: tcp://127.0.0.1:1883
     client-id: washer-backend
-    username: admin
-    password: public
+    # 本地 amqtt/Mosquitto 匿名模式留空；换成 EMQX 或云 IoT 时再填
+    username: ""
+    password: ""
     topic-up-prefix: washer/up
     topic-heartbeat-prefix: washer/heartbeat
     topic-down-prefix: washer/down

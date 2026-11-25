@@ -1,0 +1,16 @@
+# =====================================================================
+# 本地开发用 MQTT Broker（amqtt，纯 Python 实现）
+# 生产/答辩演示建议换成 EMQX 或 Mosquitto，MQTT 协议一致，后端代码不用改
+#
+# 启动：python -m amqtt.scripts.broker_script -c other/mqtt/amqtt-config.yaml
+# =====================================================================
+listeners:
+  default:
+    type: tcp
+    bind: 0.0.0.0:1883
+
+plugins:
+  amqtt.plugins.authentication.AnonymousAuthPlugin:
+    allow_anonymous: true
+  amqtt.plugins.sys.broker.BrokerSysPlugin:
+    sys_interval: 20
