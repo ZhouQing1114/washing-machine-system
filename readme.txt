@@ -49,6 +49,7 @@ main 分支只放可运行版本；每人使用自己的分支 feature/姓名-�
 固件：PlatformIO 打开 src/firmware 后烧录
 
 【后端本地启动完整步骤（每个人第一次都要做一遍）】
+详细版见 doc/部署说明.md（含故障排查表与演示前清单），下面是速查版本。
 1. 建库建表
    用 MySQL 客户端执行 src/backend/sql/schema.sql
    或者命令行：mysql -uroot -p < src/backend/sql/schema.sql
