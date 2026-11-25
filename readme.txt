@@ -48,6 +48,60 @@ main 分支只放可运行版本；每人使用自己的分支 feature/姓名-�
 小程序：微信开发者工具导入 src/miniprogram
 固件：PlatformIO 打开 src/firmware 后烧录
 
+【后端本地启动完整步骤（每个人第一次都要做一遍）】
+1. 建库建表
+   用 MySQL 客户端执行 src/backend/sql/schema.sql
+   或者命令行：mysql -uroot -p < src/backend/sql/schema.sql
+   执行完会得到 washer 库、device 表、device_status_log 表，以及 6 台示例设备。
+
+2. 配置自己的数据库密码
+   application.yml 里的密码是占位符 ${MYSQL_PASSWORD:123456}，
+   真实密码请写在自己新建的 src/backend/src/main/resources/application-local.yml（该文件已被 .gitignore 忽略，不会上传）：
+   spring:
+     datasource:
+       username: root
+       password: 你的密码
+
+3. 启动 MQTT broker（设备上报要用）
+   本地开发用 amqtt：python -m amqtt.scripts.broker_script -c other/mqtt/amqtt-config.yaml
+   依赖：pip install paho-mqtt（客户端）、pip install amqtt（broker）
+   答辩或部署时换成 EMQX / Mosquitto 即可，只改 application.yml 的 washer.mqtt.broker，代码不用动。
+
+4. 启动后端
+   cd src/backend && mvn spring-boot:run
+   验证：浏览器访问 http://127.0.0.1:8080/api/health 应返回 {"code":0,"msg":"ok"}
+
+5. 模拟设备上报（另开一个终端）
+   python other/mqtt/simulator.py            # 6 台机器持续上报
+   python other/mqtt/pub_test.py WASH-A101-01 1   # 单台发一条指定状态
+   python other/mqtt/ws_test.py              # 连 WebSocket 看实时推送
+
+6. 跑单元测试
+   cd src/backend && mvn test
+   单元测试不依赖数据库，CI 上也能直接跑。
+
+【后端接口清单（设备域，组员1）】
+GET    /api/health                     健康检查
+POST   /api/devices                    注册设备
+GET    /api/devices                    设备列表，支持 building / runState / onlineStatus / keyword 过滤
+GET    /api/devices/{id}               设备详情
+GET    /api/devices/no/{deviceNo}      按设备编号查
+PUT    /api/devices/{id}/state         修改运行状态（走状态机校验，非法跳转返回 400）
+DELETE /api/devices/{id}               注销设备（逻辑删除）
+GET    /api/devices/{id}/logs          历史上报记录，参数 from / to / limit
+GET    /api/devices/{id}/usage         各状态累计时长统计，给大屏画使用率
+WS     /ws/devices                     WebSocket，推送 device_state / device_offline
+
+【MQTT 主题约定】
+washer/up/{deviceNo}          设备上报运行数据
+washer/heartbeat/{deviceNo}   设备心跳
+washer/down/{deviceNo}        服务端下发指令
+
+【运行状态码】
+0 空闲 / 1 洗涤 / 2 脱水 / 3 结束待取件 / 4 故障
+状态跳转由 RunStateMachine 校验，非法跳转不改设备状态，但原始上报仍写入时序表。
+结束待取件超过 30 分钟无人取走，定时任务自动释放为空闲。
+
 【文档编号约定】
 需求规格说明书：<项目名> – SRS – 1.0
 设计规格说明书：<项目名> – SDS – 1.0

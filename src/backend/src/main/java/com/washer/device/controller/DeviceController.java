@@ -4,9 +4,11 @@ import com.washer.common.Result;
 import com.washer.device.dto.DeviceRegisterReq;
 import com.washer.device.dto.DeviceStateUpdateReq;
 import com.washer.device.entity.Device;
+import com.washer.device.entity.DeviceStatusLog;
 import com.washer.device.service.DeviceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 设备信息维护接口。
@@ -72,5 +76,27 @@ public class DeviceController {
     public Result<Void> remove(@PathVariable Long id) {
         deviceService.remove(id);
         return Result.ok();
+    }
+
+    /**
+     * 查历史上报记录（大屏画曲线、查某台机器今天跑了哪些阶段）。
+     * 时间格式用 ISO：from=2026-11-25T00:00:00
+     */
+    @GetMapping("/{id}/logs")
+    public Result<List<DeviceStatusLog>> logs(
+            @PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+            @RequestParam(defaultValue = "200") int limit) {
+        return Result.ok(deviceService.logs(id, from, to, limit));
+    }
+
+    /** 统计某台设备各状态的累计时长（秒），给大屏的「使用率/阶段占比」用 */
+    @GetMapping("/{id}/usage")
+    public Result<Map<String, Object>> usage(
+            @PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return Result.ok(deviceService.usage(id, from, to));
     }
 }

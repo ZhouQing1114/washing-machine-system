@@ -20,9 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -215,6 +217,72 @@ public class DeviceServiceImpl implements DeviceService {
         d.setLastHeartbeat(time == null ? LocalDateTime.now() : time);
         d.setOnlineStatus(1);
         deviceMapper.updateById(d);
+    }
+
+    @Override
+    public List<DeviceStatusLog> logs(Long id, LocalDateTime from, LocalDateTime to, int limit) {
+        Device d = detail(id);
+        // limit 做硬上限，防止前端一次拉几十万条把内存打爆
+        int safeLimit = limit <= 0 ? 200 : Math.min(limit, 1000);
+        return statusLogMapper.selectList(Wrappers.<DeviceStatusLog>lambdaQuery()
+                .eq(DeviceStatusLog::getDeviceNo, d.getDeviceNo())
+                .ge(from != null, DeviceStatusLog::getReportTime, from)
+                .le(to != null, DeviceStatusLog::getReportTime, to)
+                .orderByDesc(DeviceStatusLog::getReportTime)
+                .last("limit " + safeLimit));
+    }
+
+    @Override
+    public Map<String, Object> usage(Long id, LocalDateTime from, LocalDateTime to) {
+        Device d = detail(id);
+        LocalDateTime start = from != null ? from : LocalDateTime.now().minusHours(24);
+        LocalDateTime end = to != null ? to : LocalDateTime.now();
+
+        List<DeviceStatusLog> rows = statusLogMapper.selectList(Wrappers.<DeviceStatusLog>lambdaQuery()
+                .eq(DeviceStatusLog::getDeviceNo, d.getDeviceNo())
+                .ge(DeviceStatusLog::getReportTime, start)
+                .le(DeviceStatusLog::getReportTime, end)
+                .orderByAsc(DeviceStatusLog::getReportTime));
+
+        // 每两条相邻记录的间隔，就是前一条状态的持续时长
+        Map<Integer, Long> secondsByState = new LinkedHashMap<>();
+        for (int i = 0; i < rows.size(); i++) {
+            DeviceStatusLog cur = rows.get(i);
+            LocalDateTime nextTime = (i + 1 < rows.size()) ? rows.get(i + 1).getReportTime() : end;
+            long sec = Duration.between(cur.getReportTime(), nextTime).getSeconds();
+            // 单段最多算 5 分钟：设备断线时相邻记录可能隔几小时，全算成运行时长会严重失真
+            sec = Math.max(0, Math.min(sec, 300));
+            Integer state = cur.getRunState() == null ? RunState.IDLE.getCode() : cur.getRunState();
+            secondsByState.merge(state, sec, Long::sum);
+        }
+
+        Map<String, Long> byStateName = new LinkedHashMap<>();
+        long total = 0;
+        for (Map.Entry<Integer, Long> e : secondsByState.entrySet()) {
+            byStateName.put(RunState.of(e.getKey()).getDesc(), e.getValue());
+            total += e.getValue();
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("deviceNo", d.getDeviceNo());
+        result.put("from", start);
+        result.put("to", end);
+        result.put("sampleCount", rows.size());
+        result.put("byState", byStateName);
+        result.put("totalSeconds", total);
+        result.put("busySeconds", total - byStateName.getOrDefault(RunState.IDLE.getDesc(), 0L));
+        return result;
+    }
+
+    /** 取两个时间中较晚的一个，两个都可能为空 */
+    private LocalDateTime maxOf(LocalDateTime a, LocalDateTime b) {
+        if (a == null) {
+            return b;
+        }
+        if (b == null) {
+            return a;
+        }
+        return a.isAfter(b) ? a : b;
     }
 
     private String nullToEmpty(String s) {

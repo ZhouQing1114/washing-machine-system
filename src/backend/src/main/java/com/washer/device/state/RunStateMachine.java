@@ -43,7 +43,7 @@ public final class RunStateMachine {
      * 状态码非法（不在 0~4）或跳转不在白名单里都返回 false。
      */
     public static boolean canTransit(Integer fromCode, Integer toCode) {
-        if (fromCode == null || toCode == null) {
+        if (!isValidCode(fromCode) || !isValidCode(toCode)) {
             return false;
         }
         RunState from = RunState.of(fromCode);
@@ -59,5 +59,14 @@ public final class RunStateMachine {
     /** 非法跳转时生成可读的错误信息，便于日志和排查 */
     public static String rejectMessage(Integer fromCode, Integer toCode) {
         return "非法状态跳转：" + RunState.of(fromCode).getDesc() + " → " + RunState.of(toCode).getDesc();
+    }
+
+    /**
+     * 状态码必须是 0~4 的合法值。
+     * 这一步很重要：RunState.of() 对未知值会兜底成「空闲」，
+     * 如果不先校验，设备发个 99 进来就会被当成「空闲 → 空闲」而放行。
+     */
+    private static boolean isValidCode(Integer code) {
+        return code != null && code >= 0 && code <= 4;
     }
 }

@@ -3,10 +3,12 @@ package com.washer.device.service;
 import com.washer.device.dto.DeviceRegisterReq;
 import com.washer.device.dto.DeviceStateUpdateReq;
 import com.washer.device.entity.Device;
+import com.washer.device.entity.DeviceStatusLog;
 import com.washer.mqtt.dto.DeviceReportMsg;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 设备业务接口。
@@ -41,4 +43,16 @@ public interface DeviceService {
 
     /** 处理心跳：刷新最后心跳时间并把设备标记为在线 */
     void heartbeat(String deviceNo, LocalDateTime time);
+
+    /**
+     * 查询某台设备的历史上报记录，按时间倒序，供大屏画曲线/查历史用。
+     * from、to 可为空表示不限；limit 做上限保护，避免一次拉爆内存。
+     */
+    List<DeviceStatusLog> logs(Long id, LocalDateTime from, LocalDateTime to, int limit);
+
+    /**
+     * 统计某台设备在时间范围内各状态的累计时长（秒）。
+     * 用途：大屏「今日使用率」「各阶段耗时占比」。
+     */
+    Map<String, Object> usage(Long id, LocalDateTime from, LocalDateTime to);
 }
