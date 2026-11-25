@@ -1,6 +1,7 @@
 package com.washer.device.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.washer.device.DeviceProperties;
 import com.washer.device.dto.DeviceRegisterReq;
 import com.washer.device.dto.DeviceStateUpdateReq;
 import com.washer.device.entity.Device;
@@ -9,6 +10,7 @@ import com.washer.device.enums.RunState;
 import com.washer.device.mapper.DeviceMapper;
 import com.washer.device.mapper.DeviceStatusLogMapper;
 import com.washer.device.service.DeviceService;
+import com.washer.device.state.RunStateMachine;
 import com.washer.mqtt.dto.DeviceReportMsg;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +23,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 设备业务实现。
@@ -33,6 +37,10 @@ public class DeviceServiceImpl implements DeviceService {
 
     private final DeviceMapper deviceMapper;
     private final DeviceStatusLogMapper statusLogMapper;
+    private final DeviceProperties deviceProperties;
+
+    /** 去重用的「最近一次上报时间」表，只存内存：进程重启丢掉也无所谓，最多多存一条 */
+    private final Map<String, Long> lastReportMs = new ConcurrentHashMap<>();
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -99,7 +107,9 @@ public class DeviceServiceImpl implements DeviceService {
         Device d = detail(id);
 
         if (req.getRunState() != null) {
-            RunState.of(req.getRunState());
+            if (!RunStateMachine.canTransit(d.getRunState(), req.getRunState())) {
+                throw new IllegalArgumentException(RunStateMachine.rejectMessage(d.getRunState(), req.getRunState()));
+            }
             d.setRunState(req.getRunState());
         }
         if (req.getRemainingSec() != null) {
@@ -141,8 +151,24 @@ public class DeviceServiceImpl implements DeviceService {
                 ? LocalDateTime.ofInstant(Instant.ofEpochMilli(msg.getTs()), ZoneId.systemDefault())
                 : LocalDateTime.now();
 
-        if (msg.getRunState() != null) {
-            d.setRunState(msg.getRunState());
+        // 1) 去重：窗口内的重复上报直接丢弃，避免电流抖动造成大量无意义记录
+        long nowMs = System.currentTimeMillis();
+        Long lastMs = lastReportMs.get(msg.getDeviceNo());
+        if (lastMs != null && nowMs - lastMs < deviceProperties.getDedupeWindowMs()) {
+            log.debug("重复上报已忽略 deviceNo={} 间隔={}ms", msg.getDeviceNo(), nowMs - lastMs);
+            return d;
+        }
+        lastReportMs.put(msg.getDeviceNo(), nowMs);
+
+        // 2) 状态机校验：合法才改设备状态，非法只记日志、不动状态
+        Integer reportedState = msg.getRunState();
+        if (reportedState != null) {
+            if (RunStateMachine.canTransit(d.getRunState(), reportedState)) {
+                d.setRunState(reportedState);
+            } else {
+                log.warn("{}，已拒绝修改状态，原始数据仍写入时序 deviceNo={}",
+                        RunStateMachine.rejectMessage(d.getRunState(), reportedState), msg.getDeviceNo());
+            }
         }
         if (msg.getRemainingSec() != null) {
             d.setRemainingSec(Math.max(msg.getRemainingSec(), 0));
@@ -160,7 +186,9 @@ public class DeviceServiceImpl implements DeviceService {
 
         DeviceStatusLog row = new DeviceStatusLog();
         row.setDeviceNo(d.getDeviceNo());
-        row.setRunState(d.getRunState());
+        // 时序表记录的是「设备原始上报的状态」，不是被状态机修正后的状态，
+        // 这样既能得到干净的业务状态，又保留了原始证据便于复盘。
+        row.setRunState(reportedState != null ? reportedState : d.getRunState());
         row.setCurrentA(BigDecimal.valueOf(msg.getCurrentA() == null ? 0D : msg.getCurrentA()));
         row.setPowerW(BigDecimal.valueOf(msg.getPowerW() == null ? 0D : msg.getPowerW()));
         row.setRemainingSec(d.getRemainingSec());

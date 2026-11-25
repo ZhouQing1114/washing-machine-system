@@ -68,6 +68,12 @@ washer:
     # 心跳超时秒数，超过判定设备离线
     timeout-seconds: 60
 
+  device:
+    # 同一设备多少毫秒内的重复上报直接忽略
+    dedupe-window-ms: 1000
+    # 结束待取件超过多少分钟自动释放为空闲
+    finish-timeout-minutes: 30
+
 logging:
   level:
     com.washer: debug
