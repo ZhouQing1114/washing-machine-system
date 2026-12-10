@@ -1,0 +1,23 @@
+.container {
+  padding: 30rpx;
+}
+.card {
+  background: #fff;
+  padding: 40rpx;
+  border-radius: 16rpx;
+  margin-bottom: 30rpx;
+}
+.name {
+  font-size: 38rpx;
+  font-weight: bold;
+}
+.desc {
+  margin-top: 15rpx;
+  color: #666;
+}
+.menu-item {
+  background: #fff;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 15rpx;
+}
