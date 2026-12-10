@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="title">我的排队</view>
+  <view wx:if="{{queueList.length === 0}}" class="empty">暂无排队记录</view>
+  <view class="item" wx:for="{{queueList}}" wx:key="id">
+    <view>洗衣机 {{item.machineId}}</view>
+    <view>排队时间：{{item.createTime}}</view>
+    <button bindtap="cancel" data-id="{{item.machineId}}" size="mini" type="warn">取消排队</button>
+  </view>
+</view>
