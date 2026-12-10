@@ -1,9 +1,59 @@
-<view class="container">
-  <view class="title">洗衣机列表</view>
-  <view class="machine-item" wx:for="{{machineList}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
-    <view>洗衣机 {{item.id}}</view>
-    <view class="status {{item.status}}">
-      {{item.status === 'idle' ? '空闲' : item.status === 'wash' ? '洗涤' : item.status === 'dehydrate' ? '脱水' : '结束'}}
+<view class="page">
+
+  <!-- 顶部概览：在线数、空闲数、在役总数，一眼看出当前有多少机器能用 -->
+  <view class="hero">
+    <view class="hero-title">宿舍共享洗衣机</view>
+    <view class="hero-sub">实时状态监测 · 在线排队</view>
+    <view class="hero-stats">
+      <view class="stat">
+        <text class="stat-num online">{{onlineCount}}</text>
+        <text class="stat-label">在线</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num idle">{{idleCount}}</text>
+        <text class="stat-label">空闲</text>
+      </view>
+      <view class="stat">
+        <text class="stat-num total">{{list.length}}</text>
+        <text class="stat-label">在役</text>
+      </view>
     </view>
   </view>
+
+  <!-- 楼栋筛选，横向滚动，楼栋名来自真实数据 -->
+  <scroll-view class="tabs" scroll-x="true" show-scrollbar="false">
+    <view
+      class="tab {{activeBuilding === item ? 'on' : ''}}"
+      wx:for="{{buildings}}"
+      wx:key="*this"
+      bindtap="switchBuilding"
+      data-b="{{item}}"
+    >{{item}}</view>
+  </scroll-view>
+
+  <view class="tip" wx:if="{{loading}}">正在读取设备状态…</view>
+  <view class="tip err" wx:elif="{{error}}">{{error}}</view>
+  <view class="tip" wx:elif="{{filtered.length === 0}}">这栋楼暂时没有设备</view>
+
+  <!-- 设备卡片：整块可点，进详情 -->
+  <view
+    class="card {{'st-' + item.stateClass}}"
+    wx:for="{{filtered}}"
+    wx:key="id"
+    bindtap="goDetail"
+    data-id="{{item.id}}"
+  >
+    <view class="card-head">
+      <view class="device-name">{{item.name}}</view>
+      <view class="badge {{item.stateClass}}">{{item.stateText}}</view>
+    </view>
+    <view class="device-no">{{item.deviceNo}}</view>
+    <view class="card-foot">
+      <text class="loc">{{item.building}} {{item.room}}</text>
+      <text class="rest" wx:if="{{item.restText}}">剩余 {{item.restText}}</text>
+      <text class="rest" wx:elif="{{item.usingNo}}">使用中：{{item.usingNo}}</text>
+    </view>
+  </view>
+
+  <view class="footer">下拉可刷新状态</view>
 </view>

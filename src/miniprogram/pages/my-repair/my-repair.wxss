@@ -4,16 +4,59 @@
 .title {
   font-size: 36rpx;
   font-weight: bold;
+  color: #1B3A5B;
   margin-bottom: 30rpx;
 }
 .empty {
   color: #999;
   text-align: center;
   margin-top: 100rpx;
+  font-size: 26rpx;
 }
 .item {
   background: #fff;
   padding: 30rpx;
   border-radius: 16rpx;
   margin-bottom: 20rpx;
+}
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dev {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1B3A5B;
+}
+.state {
+  font-size: 22rpx;
+  color: #fff;
+  background: #D9A441;
+  padding: 4rpx 16rpx;
+  border-radius: 16rpx;
+}
+.content {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  color: #55606b;
+  line-height: 1.6;
+}
+.time {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #9aa4ae;
+}
+.note {
+  margin-top: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9aa4ae;
+  line-height: 1.7;
+}
+.clear {
+  margin-top: 30rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #C0504D;
 }

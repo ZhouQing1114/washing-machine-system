@@ -1,20 +1,146 @@
-.container {
-  padding: 30rpx;
+/* 配色与汇报 PPT、Web 大屏保持一致：深墨蓝 #1B3A5B / 主蓝 #2E75B6
+   状态色：空闲绿 #2E8B57、洗涤蓝 #2E75B6、脱水深蓝 #1F5B94、待取件黄 #D9A441、故障红 #C0504D */
+.page {
+  padding-bottom: 40rpx;
 }
-.title {
-  font-size: 36rpx;
+
+/* 顶部概览 */
+.hero {
+  background: linear-gradient(135deg, #1B3A5B 0%, #2E75B6 100%);
+  padding: 40rpx 40rpx 50rpx;
+  color: #fff;
+}
+.hero-title {
+  font-size: 42rpx;
   font-weight: bold;
-  margin-bottom: 30rpx;
+  letter-spacing: 2rpx;
 }
-.machine-item {
+.hero-sub {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  opacity: 0.75;
+}
+.hero-stats {
+  display: flex;
+  margin-top: 36rpx;
+}
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stat-num {
+  font-size: 52rpx;
+  font-weight: bold;
+  line-height: 1.1;
+}
+.stat-num.idle { color: #7BE3A8; }
+.stat-label {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+/* 楼栋筛选 */
+.tabs {
+  white-space: nowrap;
+  background: #fff;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.tab {
+  display: inline-block;
+  padding: 10rpx 30rpx;
+  margin-right: 16rpx;
+  border-radius: 30rpx;
+  background: #f2f4f7;
+  color: #666;
+  font-size: 26rpx;
+}
+.tab.on {
+  background: #2E75B6;
+  color: #fff;
+}
+
+/* 提示 */
+.tip {
+  margin: 60rpx 30rpx;
+  text-align: center;
+  color: #999;
+  font-size: 26rpx;
+  line-height: 1.8;
+}
+.tip.err {
+  color: #C0504D;
+}
+
+/* 设备卡片 */
+.card {
+  background: #fff;
+  margin: 20rpx 30rpx 0;
+  padding: 30rpx 30rpx 26rpx;
+  border-radius: 16rpx;
+  border-left: 8rpx solid #ccc;
+  box-shadow: 0 2rpx 10rpx rgba(27, 58, 91, 0.05);
+}
+.card.st-idle { border-left-color: #2E8B57; }
+.card.st-wash { border-left-color: #2E75B6; }
+.card.st-dehydrate { border-left-color: #1F5B94; }
+.card.st-finish { border-left-color: #D9A441; }
+.card.st-fault { border-left-color: #C0504D; }
+.card.st-offline { border-left-color: #b0b6bd; }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.device-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1B3A5B;
+}
+.badge {
+  font-size: 22rpx;
+  padding: 6rpx 18rpx;
+  border-radius: 20rpx;
+  color: #fff;
+  background: #999;
+}
+.badge.idle { background: #2E8B57; }
+.badge.wash { background: #2E75B6; }
+.badge.dehydrate { background: #1F5B94; }
+.badge.finish { background: #D9A441; }
+.badge.fault { background: #C0504D; }
+.badge.offline { background: #b0b6bd; }
+.badge.unknown { background: #999; }
+
+.device-no {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #98a2ad;
+  letter-spacing: 1rpx;
+}
+
+.card-foot {
   display: flex;
   justify-content: space-between;
-  padding: 30rpx;
-  background: #fff;
-  border-radius: 16rpx;
-  margin-bottom: 20rpx;
+  align-items: center;
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #666;
 }
-.status.idle { color: #07c160; }
-.status.wash { color: #ff9500; }
-.status.dehydrate { color: #ff4d4f; }
-.status.finish { color: #666; }
+.loc {
+  color: #7b8794;
+}
+.rest {
+  color: #2E75B6;
+}
+
+.footer {
+  margin-top: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #c0c6cc;
+}

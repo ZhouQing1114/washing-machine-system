@@ -1,8 +1,36 @@
-<view class="container">
-  <view class="card">
-    <view class="title">学生登录</view>
-    <input placeholder="请输入账号" bindinput="onAccountInput" value="{{account}}"/>
-    <input placeholder="请输入密码" password bindinput="onPwdInput" value="{{password}}"/>
-    <button bindtap="onLogin">登录</button>
+<view class="login-box">
+
+  <view class="brand">
+    <view class="brand-title">宿舍共享洗衣机</view>
+    <view class="brand-sub">状态监测与排队系统</view>
   </view>
+
+  <view class="form">
+    <view class="field">
+      <text class="label">账号</text>
+      <input
+        class="input"
+        placeholder="请输入账号"
+        placeholder-class="ph"
+        bindinput="onUsernameInput"
+        value="{{username}}"
+      />
+    </view>
+    <view class="field">
+      <text class="label">密码</text>
+      <input
+        class="input"
+        placeholder="请输入密码"
+        placeholder-class="ph"
+        password="true"
+        bindinput="onPasswordInput"
+        value="{{password}}"
+      />
+    </view>
+
+    <button class="btn-login" bindtap="onLogin" loading="{{loading}}" disabled="{{loading}}">登录</button>
+    <view class="btn-skip" bindtap="skipLogin">不登录，直接查看设备</view>
+  </view>
+
+  <view class="hint">演示账号 admin / 123456</view>
 </view>

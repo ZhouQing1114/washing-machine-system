@@ -1,14 +1,79 @@
-<view class="container" wx:if="{{machine}}">
-  <view class="card">
-    <view class="name">洗衣机 {{machine.id}}</view>
-    <view class="status">
-      状态：{{machine.status === 'idle' ? '空闲' : machine.status === 'wash' ? '洗涤' : machine.status === 'dehydrate' ? '脱水' : '结束'}}
+<view class="page" wx:if="{{device}}">
+
+  <!-- 主信息卡 -->
+  <view class="head {{'hd-' + device.stateClass}}">
+    <view class="head-row">
+      <view class="head-name">{{device.name}}</view>
+      <view class="badge {{device.stateClass}}">{{device.stateText}}</view>
     </view>
-    <view class="time" wx:if="{{machine.remainTime > 0}}">剩余时间：{{machine.remainTime}} 分钟</view>
+    <view class="head-no">{{device.deviceNo}}</view>
+    <view class="head-loc">{{device.building}} {{device.room}} · {{device.brand}}</view>
+    <view class="rest" wx:if="{{device.restText}}">预计剩余 {{device.restText}}</view>
   </view>
-  <view class="btn-group">
-    <button wx:if="{{machine.status === 'idle' && !machine.inQueue}}" bindtap="joinQueue">加入排队</button>
-    <button wx:if="{{machine.inQueue}}" bindtap="cancelQueue" type="warn">取消排队</button>
+
+  <!-- 属性明细 -->
+  <view class="card">
+    <view class="card-title">设备信息</view>
+    <view class="row">
+      <text class="k">在线状态</text>
+      <text class="v">{{device.onlineText}}</text>
+    </view>
+    <view class="row">
+      <text class="k">当前使用人</text>
+      <text class="v">{{device.currentUserNo ? device.currentUserNo : '无'}}</text>
+    </view>
+    <view class="row">
+      <text class="k">故障码</text>
+      <text class="v">{{device.faultCode ? device.faultCode : '无'}}</text>
+    </view>
+    <view class="row">
+      <text class="k">固件版本</text>
+      <text class="v">{{device.firmwareVer ? device.firmwareVer : '—'}}</text>
+    </view>
+    <view class="row">
+      <text class="k">最后上报</text>
+      <text class="v">{{device.lastReportText}}</text>
+    </view>
+    <view class="row">
+      <text class="k">最后心跳</text>
+      <text class="v">{{device.lastHeartbeatText}}</text>
+    </view>
   </view>
-  <view class="repair-btn" bindtap="goRepair">提交报修</view>
+
+  <!-- 排队 -->
+  <view class="card">
+    <view class="card-title">排队情况</view>
+    <view class="row">
+      <text class="k">当前排队人数</text>
+      <text class="v strong">{{queueLen}} 人</text>
+    </view>
+    <view class="row" wx:if="{{myRank > 0}}">
+      <text class="k">我的位次</text>
+      <text class="v strong">第 {{myRank}} 位</text>
+    </view>
+    <button class="btn-queue" bindtap="joinQueue" loading="{{joining}}" disabled="{{joining}}">
+      {{myRank > 0 ? '重新排队' : '加入排队'}}
+    </button>
+    <view class="note">第一轮队列在后端内存中占位，暂不支持取消排队</view>
+  </view>
+
+  <!-- 最近上报，来自 device_status_log -->
+  <view class="card" wx:if="{{logs.length > 0}}">
+    <view class="card-title">最近上报记录</view>
+    <view class="log" wx:for="{{logs}}" wx:key="id">
+      <view class="log-left">
+        <view class="dot {{item.stateClass}}"></view>
+        <text class="log-state">{{item.stateText}}</text>
+      </view>
+      <view class="log-right">
+        <view class="log-time">{{item.time}}</view>
+        <view class="log-num">{{item.current}} A · {{item.power}} W</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="repair-btn" bindtap="goRepair">这台机器有故障？提交报修</view>
 </view>
+
+<view class="tip" wx:if="{{loading}}">正在读取设备详情…</view>
+<view class="tip err" wx:if="{{error}}">{{error}}</view>

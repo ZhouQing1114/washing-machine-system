@@ -1,19 +1,94 @@
-.container {
-  padding: 30rpx;
+.page {
+  padding-bottom: 40rpx;
 }
-.title {
-  font-size: 36rpx;
+
+/* 顶部两个数字：排队总数、我的位次 */
+.summary {
+  display: flex;
+  background: linear-gradient(135deg, #1B3A5B 0%, #2E75B6 100%);
+  padding: 50rpx 0;
+  color: #fff;
+}
+.sum-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sum-item:first-child {
+  border-right: 1rpx solid rgba(255, 255, 255, 0.25);
+}
+.sum-num {
+  font-size: 60rpx;
   font-weight: bold;
-  margin-bottom: 30rpx;
+  line-height: 1.1;
 }
-.empty {
-  color: #999;
+.sum-num.on {
+  color: #7BE3A8;
+}
+.sum-label {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.tip {
+  margin: 60rpx 40rpx;
   text-align: center;
-  margin-top: 100rpx;
+  color: #999;
+  font-size: 26rpx;
+  line-height: 1.8;
 }
+
 .item {
+  display: flex;
+  align-items: center;
   background: #fff;
+  margin: 20rpx 30rpx 0;
   padding: 30rpx;
   border-radius: 16rpx;
-  margin-bottom: 20rpx;
+}
+.item.mine {
+  background: #eef6ff;
+  border: 1rpx solid #b9d6f2;
+}
+.rank {
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #f2f4f7;
+  color: #55606b;
+  font-size: 26rpx;
+  font-weight: bold;
+  margin-right: 26rpx;
+}
+.item.mine .rank {
+  background: #2E75B6;
+  color: #fff;
+}
+.who {
+  display: flex;
+  align-items: center;
+}
+.uid {
+  font-size: 30rpx;
+  color: #1B3A5B;
+}
+.me {
+  margin-left: 16rpx;
+  font-size: 20rpx;
+  color: #fff;
+  background: #2E8B57;
+  padding: 4rpx 12rpx;
+  border-radius: 16rpx;
+}
+
+.note {
+  margin: 40rpx 40rpx 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9aa4ae;
+  line-height: 1.7;
 }

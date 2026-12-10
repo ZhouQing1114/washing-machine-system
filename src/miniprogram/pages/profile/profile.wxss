@@ -1,23 +1,65 @@
-.container {
-  padding: 30rpx;
+.page {
+  padding-bottom: 40rpx;
 }
-.card {
-  background: #fff;
-  padding: 40rpx;
-  border-radius: 16rpx;
-  margin-bottom: 30rpx;
+
+.head {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #1B3A5B 0%, #2E75B6 100%);
+  padding: 50rpx 40rpx;
+  color: #fff;
+}
+.avatar {
+  width: 110rpx;
+  height: 110rpx;
+  line-height: 110rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 44rpx;
+  font-weight: bold;
+  margin-right: 28rpx;
 }
 .name {
   font-size: 38rpx;
   font-weight: bold;
 }
 .desc {
-  margin-top: 15rpx;
-  color: #666;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  opacity: 0.75;
+}
+
+.menu {
+  margin: 24rpx 30rpx 0;
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
 }
 .menu-item {
-  background: #fff;
-  padding: 30rpx;
-  border-radius: 16rpx;
-  margin-bottom: 15rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 30rpx;
+  font-size: 30rpx;
+  color: #333;
+  border-bottom: 1rpx solid #f2f4f7;
+}
+.menu-item:last-child {
+  border-bottom: none;
+}
+.arrow {
+  color: #c0c6cc;
+  font-size: 34rpx;
+}
+.danger {
+  color: #C0504D;
+}
+
+.about {
+  margin: 40rpx 40rpx 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: #c0c6cc;
+  line-height: 1.9;
 }

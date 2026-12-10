@@ -1,19 +1,70 @@
 .login-box {
-  padding: 80rpx 40rpx;
+  min-height: 100vh;
+  padding: 120rpx 50rpx 60rpx;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #1B3A5B 0%, #2E75B6 55%, #f7f8fa 55.1%, #f7f8fa 100%);
 }
-.item {
+
+.brand {
+  margin-bottom: 70rpx;
+  color: #fff;
+}
+.brand-title {
+  font-size: 46rpx;
+  font-weight: bold;
+  letter-spacing: 3rpx;
+}
+.brand-sub {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  opacity: 0.75;
+  letter-spacing: 2rpx;
+}
+
+.form {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 20rpx 40rpx 40rpx;
+  box-shadow: 0 8rpx 30rpx rgba(27, 58, 91, 0.12);
+}
+
+.field {
   display: flex;
   align-items: center;
-  border-bottom: 1rpx solid #eee;
-  padding: 30rpx 0;
+  border-bottom: 1rpx solid #eef1f4;
+  padding: 34rpx 0;
 }
-input {
+.label {
+  width: 100rpx;
+  font-size: 28rpx;
+  color: #55606b;
+}
+.input {
   flex: 1;
-  margin-left: 20rpx;
-  font-size: 32rpx;
+  font-size: 30rpx;
+  color: #1B3A5B;
 }
+.ph {
+  color: #c0c6cc;
+}
+
 .btn-login {
-  margin-top: 80rpx;
-  background: #07c160;
-  color: white;
+  margin-top: 60rpx;
+  background: #2E75B6;
+  color: #fff;
+  font-size: 32rpx;
+  border-radius: 44rpx;
+}
+.btn-skip {
+  margin-top: 30rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #7b8794;
+}
+
+.hint {
+  margin-top: 50rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9aa4ae;
 }

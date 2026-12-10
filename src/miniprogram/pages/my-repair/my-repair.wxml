@@ -1,10 +1,17 @@
 <view class="container">
   <view class="title">我的报修</view>
-  <view wx:if="{{repairList.length === 0}}" class="empty">暂无报修记录</view>
-  <view class="item" wx:for="{{repairList}}" wx:key="id">
-    <view>洗衣机：{{item.machineId}}</view>
-    <view>故障：{{item.content}}</view>
-    <view>状态：{{item.status === 0 ? "待处理" : item.status === 1 ? "维修中" : "已完成"}}</view>
-    <view>时间：{{item.createTime}}</view>
+
+  <view wx:if="{{rows.length === 0}}" class="empty">本机还没有提交过报修</view>
+
+  <view class="item" wx:for="{{rows}}" wx:key="time">
+    <view class="item-head">
+      <text class="dev">{{item.deviceId}}</text>
+      <text class="state">已提交</text>
+    </view>
+    <view class="content">{{item.content}}</view>
+    <view class="time">{{item.time}}</view>
   </view>
+
+  <view class="note">后端第一轮只实现报修提交，暂无工单查询接口，这里显示的是本机提交记录</view>
+  <view class="clear" wx:if="{{rows.length > 0}}" bindtap="clear">清空本机记录</view>
 </view>
