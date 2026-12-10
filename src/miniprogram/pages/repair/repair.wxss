@@ -1,0 +1,13 @@
+.container {
+  padding: 30rpx;
+}
+.item {
+  background: #fff;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+textarea {
+  height: 200rpx;
+  margin-top: 10rpx;
+}
