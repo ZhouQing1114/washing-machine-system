@@ -1,0 +1,14 @@
+<view class="container" wx:if="{{machine}}">
+  <view class="card">
+    <view class="name">洗衣机 {{machine.id}}</view>
+    <view class="status">
+      状态：{{machine.status === 'idle' ? '空闲' : machine.status === 'wash' ? '洗涤' : machine.status === 'dehydrate' ? '脱水' : '结束'}}
+    </view>
+    <view class="time" wx:if="{{machine.remainTime > 0}}">剩余时间：{{machine.remainTime}} 分钟</view>
+  </view>
+  <view class="btn-group">
+    <button wx:if="{{machine.status === 'idle' && !machine.inQueue}}" bindtap="joinQueue">加入排队</button>
+    <button wx:if="{{machine.inQueue}}" bindtap="cancelQueue" type="warn">取消排队</button>
+  </view>
+  <view class="repair-btn" bindtap="goRepair">提交报修</view>
+</view>
