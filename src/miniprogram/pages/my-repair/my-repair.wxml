@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="title">我的报修</view>
+  <view wx:if="{{repairList.length === 0}}" class="empty">暂无报修记录</view>
+  <view class="item" wx:for="{{repairList}}" wx:key="id">
+    <view>洗衣机：{{item.machineId}}</view>
+    <view>故障：{{item.content}}</view>
+    <view>状态：{{item.status === 0 ? "待处理" : item.status === 1 ? "维修中" : "已完成"}}</view>
+    <view>时间：{{item.createTime}}</view>
+  </view>
+</view>
