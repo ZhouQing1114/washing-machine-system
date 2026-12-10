@@ -1,0 +1,15 @@
+page {
+  background-color: #f7f8fa;
+  font-size: 28rpx;
+  color: #333;
+}
+.container {
+  padding: 30rpx;
+  box-sizing: border-box;
+}
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
