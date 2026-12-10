@@ -1,0 +1,8 @@
+<view class="container">
+  <view class="card">
+    <view class="title">学生登录</view>
+    <input placeholder="请输入账号" bindinput="onAccountInput" value="{{account}}"/>
+    <input placeholder="请输入密码" password bindinput="onPwdInput" value="{{password}}"/>
+    <button bindtap="onLogin">登录</button>
+  </view>
+</view>
