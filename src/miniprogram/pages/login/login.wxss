@@ -1,0 +1,19 @@
+.login-box {
+  padding: 80rpx 40rpx;
+}
+.item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid #eee;
+  padding: 30rpx 0;
+}
+input {
+  flex: 1;
+  margin-left: 20rpx;
+  font-size: 32rpx;
+}
+.btn-login {
+  margin-top: 80rpx;
+  background: #07c160;
+  color: white;
+}
