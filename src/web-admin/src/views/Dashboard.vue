@@ -295,6 +295,13 @@ const loadDevices = async () => {
   }
 }
 
+/* 当天 0 点（本地时区，ISO 无时区后缀），后端接 LocalDateTime */
+const todayStart = () => {
+  const d = new Date()
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T00:00:00`
+}
+
 const loadDeviceDetail = async (deviceNo) => {
   const dev = devices.value.find((d) => d.deviceNo === deviceNo)
   if (!dev?.id) {
@@ -303,11 +310,18 @@ const loadDeviceDetail = async (deviceNo) => {
     return
   }
   try {
+    const from = todayStart()
     const [logsRes, usageRes] = await Promise.all([
-      axios.get(`/api/devices/${dev.id}/logs`, { params: { limit: 200 } }),
-      axios.get(`/api/devices/${dev.id}/usage`)
+      axios.get(`/api/devices/${dev.id}/logs`, { params: { limit: 200, from } }),
+      axios.get(`/api/devices/${dev.id}/usage`, { params: { from } })
     ])
-    if (logsRes.data?.code === 0) renderLine(logsRes.data.data ?? [])
+    if (logsRes.data?.code === 0) {
+      // 接口按时间倒序返回，画曲线前转成升序，否则折线会来回横跳
+      const rows = (logsRes.data.data ?? [])
+        .slice()
+        .sort((a, b) => new Date(a.reportTime) - new Date(b.reportTime))
+      renderLine(rows)
+    }
     if (usageRes.data?.code === 0) renderBar(usageRes.data.data ?? {})
   } catch (e) {
     console.warn('[大屏] 设备明细接口失败', e?.message || e)
