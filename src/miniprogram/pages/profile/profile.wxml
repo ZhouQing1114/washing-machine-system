@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="card" wx:if="{{userInfo}}">
+    <view class="name">{{userInfo.username}}</view>
+    <view class="desc">手机号：{{userInfo.phone}}</view>
+  </view>
+  <view class="menu">
+    <view class="menu-item" bindtap="goMyRepair">我的报修记录</view>
+    <view class="menu-item" bindtap="logout">退出登录</view>
+  </view>
+</view>
