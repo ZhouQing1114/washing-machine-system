@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="title">洗衣机列表</view>
+  <view class="machine-item" wx:for="{{machineList}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+    <view>洗衣机 {{item.id}}</view>
+    <view class="status {{item.status}}">
+      {{item.status === 'idle' ? '空闲' : item.status === 'wash' ? '洗涤' : item.status === 'dehydrate' ? '脱水' : '结束'}}
+    </view>
+  </view>
+</view>
